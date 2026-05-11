@@ -1,0 +1,11 @@
+{
+  "name": "medlink",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "install:frontend": "npm --prefix medlink-frontend install",
+    "dev": "npm --prefix medlink-frontend run dev",
+    "build": "npm --prefix medlink-frontend run build",
+    "preview": "npm --prefix medlink-frontend run preview"
+  }
+}
