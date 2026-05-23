@@ -1,5 +1,5 @@
 import { Activity, LogOut, Menu, MessageCircle, Settings, SquareStack, TrendingUp, Users, X } from 'lucide-react';
-import { NavLink } from 'react-router-dom';
+import { NavLink, useNavigate } from 'react-router-dom';
 import { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 
@@ -13,6 +13,7 @@ const navItems = [
 
 function SidebarContent({ onNavigate }) {
   const { logout } = useAuth();
+  const navigate = useNavigate();
 
   return (
     <div className="flex h-full flex-col">
@@ -50,7 +51,11 @@ function SidebarContent({ onNavigate }) {
       <div className="p-3">
         <button
           type="button"
-          onClick={logout}
+          onClick={async () => {
+            onNavigate?.();
+            await logout();
+            navigate('/', { replace: true });
+          }}
           className="flex w-full items-center gap-4 rounded-lg px-5 py-3 text-base font-semibold text-slate-700 transition duration-200 hover:bg-slate-100 hover:text-ink"
         >
           <LogOut size={21} strokeWidth={1.9} />

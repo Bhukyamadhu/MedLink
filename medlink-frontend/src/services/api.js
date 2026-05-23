@@ -23,7 +23,12 @@ api.interceptors.response.use(
   (response) => response.data,
   (error) => {
     const message = error.response?.data?.message || 'Something went wrong. Please try again.';
-    if (error.response?.status !== 401) {
+    if (error.response?.status === 401) {
+      localStorage.removeItem('medlink_token');
+      localStorage.removeItem('medlink_hospital');
+      sessionStorage.clear();
+      window.dispatchEvent(new Event('medlink:unauthorized'));
+    } else {
       toast.error(message);
     }
     return Promise.reject(new Error(message));

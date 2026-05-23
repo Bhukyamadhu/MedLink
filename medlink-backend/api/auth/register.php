@@ -13,12 +13,37 @@ try {
 
     $input = get_json_input();
     $name = sanitize_string($input['name'] ?? '');
-    $email = filter_var(trim((string) ($input['email'] ?? '')), FILTER_VALIDATE_EMAIL);
+    $rawEmail = trim((string) ($input['email'] ?? ''));
+    $email = filter_var($rawEmail, FILTER_VALIDATE_EMAIL);
     $password = (string) ($input['password'] ?? '');
     $location = sanitize_string($input['location'] ?? '');
 
-    if ($name === '' || !$email || strlen($password) < 6 || $location === '') {
-        json_response(false, 'Name, valid email, location, and a 6+ character password are required.', null, 422);
+    if ($name === '') {
+        json_response(false, 'Hospital name is required.', null, 422);
+    }
+
+    if (preg_match('/\d/', $name)) {
+        json_response(false, 'Hospital name cannot contain numeric values.', null, 422);
+    }
+
+    if (!preg_match('/^(?=.*[A-Za-z])[A-Za-z .-]+$/', $name)) {
+        json_response(false, 'Hospital name may contain only alphabets, spaces, dots, and hyphens.', null, 422);
+    }
+
+    if (!$email) {
+        json_response(false, 'Please enter a valid email.', null, 422);
+    }
+
+    if ($location === '') {
+        json_response(false, 'Location is required.', null, 422);
+    }
+
+    if (strlen($password) < 8) {
+        json_response(false, 'Password must contain at least 8 characters.', null, 422);
+    }
+
+    if (!preg_match('/[A-Z]/', $password) || !preg_match('/[a-z]/', $password) || !preg_match('/\d/', $password)) {
+        json_response(false, 'Password must contain uppercase, lowercase, and numeric characters.', null, 422);
     }
 
     if (Hospital::findByEmail($email)) {

@@ -1,4 +1,4 @@
-import { createContext, useContext, useMemo, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import api from '../services/api';
 
 const AuthContext = createContext(null);
@@ -7,8 +7,26 @@ export function AuthProvider({ children }) {
   const [token, setToken] = useState(() => localStorage.getItem('medlink_token'));
   const [hospital, setHospital] = useState(() => {
     const stored = localStorage.getItem('medlink_hospital');
-    return stored ? JSON.parse(stored) : null;
+    try {
+      return stored ? JSON.parse(stored) : null;
+    } catch {
+      localStorage.removeItem('medlink_hospital');
+      return null;
+    }
   });
+
+  const clearSession = useCallback(() => {
+    localStorage.removeItem('medlink_token');
+    localStorage.removeItem('medlink_hospital');
+    sessionStorage.clear();
+    setToken(null);
+    setHospital(null);
+  }, []);
+
+  useEffect(() => {
+    window.addEventListener('medlink:unauthorized', clearSession);
+    return () => window.removeEventListener('medlink:unauthorized', clearSession);
+  }, [clearSession]);
 
   const persistSession = (payload) => {
     localStorage.setItem('medlink_token', payload.token);
@@ -29,11 +47,14 @@ export function AuthProvider({ children }) {
     return response;
   };
 
-  const logout = () => {
-    localStorage.removeItem('medlink_token');
-    localStorage.removeItem('medlink_hospital');
-    setToken(null);
-    setHospital(null);
+  const logout = async () => {
+    try {
+      await api.post('/auth/logout.php');
+    } catch {
+      // Client-side logout must succeed even if the PHP session endpoint is unavailable.
+    } finally {
+      clearSession();
+    }
   };
 
   const updateHospital = (details) => {

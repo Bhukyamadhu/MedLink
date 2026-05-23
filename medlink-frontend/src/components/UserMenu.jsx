@@ -1,6 +1,6 @@
 import { Bell, ChevronDown, LogOut, Settings, UserRound } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 const menuItems = [
@@ -11,6 +11,7 @@ const menuItems = [
 
 export default function UserMenu() {
   const { hospital, logout } = useAuth();
+  const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const menuRef = useRef(null);
   const hospitalName = hospital?.name || 'Rama hospital';
@@ -88,9 +89,10 @@ export default function UserMenu() {
           type="button"
           role="menuitem"
           className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-semibold text-red-600 transition hover:bg-red-50 focus:bg-red-50 focus:outline-none"
-          onClick={() => {
+          onClick={async () => {
             setOpen(false);
-            logout();
+            await logout();
+            navigate('/', { replace: true });
           }}
         >
           <LogOut size={17} />
